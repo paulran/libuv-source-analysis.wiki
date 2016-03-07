@@ -19,7 +19,7 @@ libuv 通过多线程的方式来实现异步调用同步函数。
                     &req->work_req,
                     uv__getaddrinfo_work,
                     uv__getaddrinfo_done);  -> thread::worker -> uv__getaddrinfo_work -> getaddrinfo -> uv_async_send
-                 -> uv__async_io -> typedef void (*uv_getaddrinfo_cb)(uv_getaddrinfo_t* req,
+                 -> uv__async_io -> uv__getaddrinfo_done -> typedef void (*uv_getaddrinfo_cb)(uv_getaddrinfo_t* req,
                                     int status,
                                     struct addrinfo* res);
 
