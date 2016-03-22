@@ -1,0 +1,135 @@
+# TCP I/O samples:
+
+1. echo-server: https://github.com/libuv/libuv/blob/v1.x/test/echo-server.c
+2. test-tcp-write-queue-order.c: https://github.com/libuv/libuv/blob/v1.x/test/test-tcp-write-queue-order.c
+
+
+
+# Use Flow:
+
+* Raw tcp api:
+
+![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/tcp_commu_flow.jpg)
+
+* libuv tcp api:
+
+![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/libuv_tcp_commu_flow.jpg)
+
+
+# Internal implementation:
+
+## struct uv_handle_t
+
+![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/class_uv_handle.jpg)
+
+ Notes: 
+
+* uv_tcp_t represents a TCP stream or TCP server.
+
+## struct uv_tcp_t
+
+![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/uv_tcp_t.jpg)
+
+ Notes:
+
+https://github.com/libuv/libuv/blob/v1.x/src/unix/tcp.c
+>
+* UV_EXTERN int uv_tcp_init(uv_loop_t*, uv_tcp_t* handle);
+* UV_EXTERN int uv_tcp_init_ex(uv_loop_t*, uv_tcp_t* handle, unsigned int flags);
+* UV_EXTERN int uv_tcp_open(uv_tcp_t* handle, uv_os_sock_t sock);
+* UV_EXTERN int uv_tcp_nodelay(uv_tcp_t* handle, int enable);
+* UV_EXTERN int uv_tcp_keepalive(uv_tcp_t* handle,
+                               int enable,
+                               unsigned int delay);
+* UV_EXTERN int uv_tcp_simultaneous_accepts(uv_tcp_t* handle, int enable);
+>
+* UV_EXTERN int uv_tcp_bind(uv_tcp_t* handle,
+                          const struct sockaddr* addr,
+                          unsigned int flags);
+* UV_EXTERN int uv_tcp_getsockname(const uv_tcp_t* handle,
+                                 struct sockaddr* name,
+                                 int* namelen);
+* UV_EXTERN int uv_tcp_getpeername(const uv_tcp_t* handle,
+                                 struct sockaddr* name,
+                                 int* namelen);
+* UV_EXTERN int uv_tcp_connect(uv_connect_t* req,
+                             uv_tcp_t* handle,
+                             const struct sockaddr* addr,
+                             uv_connect_cb cb);
+
+https://github.com/libuv/libuv/blob/v1.x/src/unix/stream.c
+
+>
+* UV_EXTERN int uv_listen(uv_stream_t* stream, int backlog, uv_connection_cb cb);
+* UV_EXTERN int uv_accept(uv_stream_t* server, uv_stream_t* client);
+* UV_EXTERN int uv_read_start(uv_stream_t*,
+                            uv_alloc_cb alloc_cb,
+                            uv_read_cb read_cb);
+* UV_EXTERN int uv_read_stop(uv_stream_t*);
+* UV_EXTERN int uv_write(uv_write_t* req,
+                       uv_stream_t* handle,
+                       const uv_buf_t bufs[],
+                       unsigned int nbufs,
+                       uv_write_cb cb);
+* UV_EXTERN int uv_write2(uv_write_t* req,
+                        uv_stream_t* handle,
+                        const uv_buf_t bufs[],
+                        unsigned int nbufs,
+                        uv_stream_t* send_handle,
+                        uv_write_cb cb);
+* UV_EXTERN int uv_try_write(uv_stream_t* handle,
+                           const uv_buf_t bufs[],
+                           unsigned int nbufs);
+
+
+## struct uv__io_t
+
+![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/uv__io_t.jpg)
+
+
+## struct uv_loop_t
+
+![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/uv_loop_t.jpg)
+
+https://github.com/libuv/libuv/blob/v1.x/src/unix/loop.c
+>
+* UV_EXTERN int uv_loop_init(uv_loop_t* loop);
+* UV_EXTERN int uv_loop_close(uv_loop_t* loop);
+
+https://github.com/libuv/libuv/blob/v1.x/src/unix/core.c
+>
+* UV_EXTERN int uv_loop_alive(const uv_loop_t* loop);
+* UV_EXTERN int uv_run(uv_loop_t*, uv_run_mode mode);
+* UV_EXTERN void uv_update_time(uv_loop_t*);
+* UV_EXTERN int uv_is_active(const uv_handle_t* handle);
+>
+  /* core, src/unix/internal.h */  
+* int uv__nonblock(int fd, int set);
+* int uv__close(int fd);
+* int uv__cloexec(int fd, int set);
+* int uv__socket(int domain, int type, int protocol);
+* int uv__dup(int fd);
+* ssize_t uv__recvmsg(int fd, struct msghdr *msg, int flags);
+* void uv__make_close_pending(uv_handle_t* handle);
+* int uv__getiovmax(void);
+>
+* void uv__io_init(uv__io_t* w, uv__io_cb cb, int fd);
+* void uv__io_start(uv_loop_t* loop, uv__io_t* w, unsigned int events);
+* void uv__io_stop(uv_loop_t* loop, uv__io_t* w, unsigned int events);
+* void uv__io_close(uv_loop_t* loop, uv__io_t* w);
+* void uv__io_feed(uv_loop_t* loop, uv__io_t* w);
+* int uv__io_active(const uv__io_t* w, unsigned int events);
+
+https://github.com/libuv/libuv/blob/v1.x/src/unix/linux-core.c
+>
+* int uv__io_check_fd(uv_loop_t* loop, int fd);
+* void uv__io_poll(uv_loop_t* loop, int timeout); /* in milliseconds or -1 */
+>
+  /* platform specific */
+* uint64_t uv__hrtime(uv_clocktype_t type);
+* int uv__kqueue_init(uv_loop_t* loop);
+* int uv__platform_loop_init(uv_loop_t* loop);
+* void uv__platform_loop_delete(uv_loop_t* loop);
+* void uv__platform_invalidate_fd(uv_loop_t* loop, int fd);
+
+
