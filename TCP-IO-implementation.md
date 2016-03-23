@@ -137,9 +137,9 @@ Notes:
 * UV__EPOLL_CTL_ADD, UV__EPOLL_CTL_MOD and UV__EPOLL_CTL_DEL
   * uv__io_start <br>
 --> QUEUE_INSERT_TAIL(&loop->watcher_queue, &w->watcher_queue), loop->watchers[w->fd] = w <br>
--->  if (w->events == 0) op = _UV__EPOLL_CTL_ADD_; else op = _UV__EPOLL_CTL_MOD_; <br>
-　　uv__epoll_ctl(loop->backend_fd, op, w->fd, &e)
+-->  if (w->events == 0) op = UV__EPOLL_CTL_ADD; else op = UV__EPOLL_CTL_MOD; <br>
+　uv__epoll_ctl(loop->backend_fd, op, w->fd, &e)
   * uv__io_stop <br> 
 --> loop->watchers[w->fd] = NULL <br>
 --> w = loop->watchers[fd]; if (w == NULL) { <br>
-　　uv__epoll_ctl(loop->backend_fd, _UV__EPOLL_CTL_DEL_, fd, pe); continue; }
+　uv__epoll_ctl(loop->backend_fd, UV__EPOLL_CTL_DEL, fd, pe); continue; }
