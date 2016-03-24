@@ -118,3 +118,9 @@ queue.h
  
  #endif /* QUEUE_H_ */
 ----
+
+
+example: 
+* wq_test.c: https://github.com/libuv/libuv/issues/754  (maybe QUEUE_ADD(h, n) is to add n to h.), https://groups.google.com/forum/#!topic/libuv/fqcXBiTi3v8
+
+
