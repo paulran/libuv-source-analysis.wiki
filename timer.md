@@ -39,7 +39,7 @@ void uv__run_timers(uv_loop_t* loop) {
   }
 } 
 ``` 
-Notes: loop->timer_heap is the head of a binary min heap. The usual properties hold: the root is the lowest
+Notes: loop->timer_heap is the root of a binary min heap. The usual properties hold: the root is the lowest
 element in the set, the height of the tree is at most log2(nodes) and
 it's always a complete binary tree.
 
