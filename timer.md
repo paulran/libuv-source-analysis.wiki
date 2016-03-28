@@ -14,11 +14,11 @@
 * UV_EXTERN void uv_timer_set_repeat(uv_timer_t* handle, uint64_t repeat);
 * UV_EXTERN uint64_t uv_timer_get_repeat(const uv_timer_t* handle);
 
-Notes: uv_timer_t is a subclass of [uv_handle_t](https://github.com/paulran/libuv-source-analysis/wiki/TCP-IO-implementation#struct-uv_handle_t).
+Notes: uv_timer_t is a subclass of [uv_handle_t](https://github.com/paulran/libuv-source-analysis/wiki/tcp-io#struct-uv_handle_t).
 
 # Run timers
 
-Reference to [struct uv_loop_t](https://github.com/paulran/libuv-source-analysis/wiki/TCP-IO-implementation#struct-uv_loop_t)::timer_heap.
+Reference to [struct uv_loop_t](https://github.com/paulran/libuv-source-analysis/wiki/tcp-io#struct-uv_loop_t)::timer_heap.
  ```
 void uv__run_timers(uv_loop_t* loop) {
   struct heap_node* heap_node;
@@ -45,7 +45,7 @@ it's always a complete binary tree.
 
 # loop->time
 
-Reference to [struct uv_loop_t](https://github.com/paulran/libuv-source-analysis/wiki/TCP-IO-implementation#struct-uv_loop_t)::time.
+Reference to [struct uv_loop_t](https://github.com/paulran/libuv-source-analysis/wiki/tcp-io#struct-uv_loop_t)::time.
  ```
 UV_UNUSED(static void uv__update_time(uv_loop_t* loop)) {
   /* Use a fast time source if available.  We only need millisecond precision.
