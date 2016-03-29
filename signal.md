@@ -20,6 +20,15 @@ struct uv_loop_s {
   ... ...
 };
 ```
+>
+* UV_EXTERN int uv_signal_init(uv_loop_t* loop, uv_signal_t* handle);
+* UV_EXTERN int uv_signal_start(uv_signal_t* handle,
+                              uv_signal_cb signal_cb,
+                              int signum);
+* UV_EXTERN int uv_signal_stop(uv_signal_t* handle);
+>  
+  /* Use kill(), killpg() or raise to actively raise a signal. */
+
 # Flow
 ## 1. set the action for signal signum
 ```
