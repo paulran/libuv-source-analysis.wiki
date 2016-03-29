@@ -12,6 +12,13 @@ typedef struct {
   int signum;
 } uv__signal_msg_t;
 
+
+struct uv_loop_s {
+  ... ...
+  int signal_pipefd[2];
+  uv__io_t signal_io_watcher;
+  ... ...
+};
 ```
 # Flow
 ## 1. set the action for signal signum
