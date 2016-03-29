@@ -19,6 +19,14 @@
 
 ## [struct uv_loop_s](https://github.com/paulran/libuv-source-analysis/wiki/tcp-io#struct-uv_loop_t)
 ```
+  struct uv_async_t;  // See above
+
+  struct uv__async {
+    uv__async_cb cb;
+    uv__io_t io_watcher;
+    int wfd;
+  };
+
   struct uv_loop_s {
     ... ...
     void* wq[2];                    // work queue
