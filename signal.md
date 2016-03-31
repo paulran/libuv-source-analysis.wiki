@@ -6,7 +6,7 @@
 
 ![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/uv_signal_t.jpg)
 
-```
+```c
 typedef struct {
   uv_signal_t* handle;
   int signum;
@@ -15,23 +15,32 @@ typedef struct {
 
 struct uv_loop_s {
   ... ...
-  int signal_pipefd[2];
+  /* a pipe, signal_pipefd[0] refers to the read end of the pipe,
+   * signal_pipefd[1] refers to the write end of the pipe. 
+   * uv__io_poll watches the read end, while signal action uses the 
+   * write end. When catching a signal, write a uv__signal_msg_t to 
+   * the write end. 
+   */
+  int signal_pipefd[2]; 
   uv__io_t signal_io_watcher;
   ... ...
 };
 ```
->
-* UV_EXTERN int uv_signal_init(uv_loop_t* loop, uv_signal_t* handle);
-* UV_EXTERN int uv_signal_start(uv_signal_t* handle,
+
+# Interface
+```c
+UV_EXTERN int uv_signal_init(uv_loop_t* loop, uv_signal_t* handle);
+UV_EXTERN int uv_signal_start(uv_signal_t* handle,
                               uv_signal_cb signal_cb,
                               int signum);
-* UV_EXTERN int uv_signal_stop(uv_signal_t* handle);
->  
-  /* Use kill(), killpg() or raise to actively raise a signal. */
+UV_EXTERN int uv_signal_stop(uv_signal_t* handle);
+
+/* Use kill(), killpg() or raise() to actively raise a signal. */
+```
 
 # Flow
 ## 1. set the action for signal signum
-```
+```c
 static void uv__signal_handler(int signum) {
   uv__signal_msg_t msg;
   uv_signal_t* handle;
@@ -45,6 +54,7 @@ static void uv__signal_handler(int signum) {
     return;
   }
 
+  /* Traversing the red-black tree. */
   for (handle = uv__signal_first_handle(signum);
        handle != NULL && handle->signum == signum;
        handle = RB_NEXT(uv__signal_tree_s, &uv__signal_tree, handle)) {
@@ -92,13 +102,13 @@ static int uv__signal_register_handler(int signum) {
 ```
 
 ## 2. set the callback for signal I/O fd
-```
+```c
 uv__io_init(&loop->signal_io_watcher, uv__signal_event, loop->signal_pipefd[0]);
 uv__io_start(loop, &loop->signal_io_watcher, UV__POLLIN);
 ```
 
 ## 3. call the callback of signal I/O fd
-```
+```c
 static void uv__signal_event(uv_loop_t* loop,
                              uv__io_t* w,
                              unsigned int events) {
@@ -174,32 +184,34 @@ static void uv__signal_event(uv_loop_t* loop,
 
 
 # Reference
->
-　　/* Send signal SIG to process number PID.  If PID is zero,
-  send SIG to all processes in the current process's process group.
-     If PID is < -1, send SIG to all processes in process group - PID.  */
-* extern int kill (__pid_t __pid, int __sig) __THROW;
->
-  /* Send SIG to all processes in process group PGRP.
-     If PGRP is zero, send SIG to all processes in
-     the current process's process group.  */
-* extern int killpg (__pid_t __pgrp, int __sig) __THROW;
->
-  /* Raise signal SIG, i.e., send SIG to yourself.  */
-* extern int raise (int __sig) __THROW;
->
-  /* Set all signals in SET.  */
-* extern int sigfillset (sigset_t *__set) __THROW __nonnull ((1));
->
-  /* Modify the signal mask for the calling thread.  The arguments have
+```c
+/* Send signal SIG to process number PID.  If PID is zero,
+   send SIG to all processes in the current process's process group.
+   If PID is < -1, send SIG to all processes in process group - PID.  */
+extern int kill (__pid_t __pid, int __sig) __THROW;
+
+/* Send SIG to all processes in process group PGRP.
+   If PGRP is zero, send SIG to all processes in
+   the current process's process group.  */
+extern int killpg (__pid_t __pgrp, int __sig) __THROW;
+
+/* Raise signal SIG, i.e., send SIG to yourself.  */
+extern int raise (int __sig) __THROW;
+
+/* Set all signals in SET.  */
+extern int sigfillset (sigset_t *__set) __THROW __nonnull ((1));
+
+/* Modify the signal mask for the calling thread.  The arguments have
    the same meaning as for sigprocmask(2). */
-* extern int pthread_sigmask (int __how,
+extern int pthread_sigmask (int __how,
 			    __const __sigset_t *__restrict __newmask,
 			    __sigset_t *__restrict __oldmask)__THROW;
->
-  /* Send signal SIGNO to the given thread. */
-* extern int pthread_kill (pthread_t __threadid, int __signo) __THROW;
->
-  /* Get and/or set the action for signal SIG.  */
-* extern int sigaction (int __sig, __const struct sigaction *__restrict __act,
+
+/* Send signal SIGNO to the given thread. */
+extern int pthread_kill (pthread_t __threadid, int __signo) __THROW;
+
+/* Get and/or set the action for signal SIG.  */
+extern int sigaction (int __sig, __const struct sigaction *__restrict __act,
 		      struct sigaction *__restrict __oact) __THROW;
+```
+
