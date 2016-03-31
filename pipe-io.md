@@ -30,7 +30,13 @@ addr.sin_addr.s_addr = inet_addr(ip);
 ```
 
 ---------------------------------------
-AF_UNIX man pages, refer to http://man7.org/linux/man-pages/man7/unix.7.html.
+# pipe() and socketpair()
+
+1. [pipe()](http://man7.org/linux/man-pages/man2/pipe.2.html): creates a pipe, a unidirectional data channel that can be used for interprocess communication.
+2. [socketpair()](http://man7.org/linux/man-pages/man2/socketpair.2.html): create a pair of connected sockets.
+
+---------------------------------------
+# [AF_UNIX](http://man7.org/linux/man-pages/man7/unix.7.html)
 
 NAME
 
@@ -73,4 +79,3 @@ DESCRIPTION         top
 
        The sun_family field always contains AF_UNIX.  On Linux sun_path is
        108 bytes in size.
-
