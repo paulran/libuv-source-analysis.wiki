@@ -18,7 +18,7 @@
 
 
 ## [struct uv_loop_s](https://github.com/paulran/libuv-source-analysis/wiki/tcp-io#struct-uv_loop_t)
-```
+```c
   struct uv_async_t;  // See above
 
   struct uv__async {
@@ -51,7 +51,7 @@ libuv 通过多线程的方式来实现异步调用同步函数。
 异步实现 getaddrinfo、getnameinfo，获取到结果后，通过线程间发送消息通知网络线程。
 
 流程：（request的传递 + loop的回调）
-```
+```c
   uv_getaddrinfo -> uv__work_submit(loop,
                     &req->work_req,
                     uv__getaddrinfo_work,
@@ -80,7 +80,7 @@ loop的回调：uv__async_io -> uv__async_event -> uv__work_done -> uv__getaddri
 1. 管道 pipe。libuv 的异步工作线程在完成 work 之后，就是通过 pipe 的方式发送消息通知网络I/O线程，异步调用完成了，网络I/O线程可以继续做后面的逻辑。之所以采用这种方式，是因为网络I/O线程主逻辑就是在调用 epoll_wait 等待各种事件，实现 pipe 的通讯，只需要把 pipe 一端 fd 的读事件加入到 epoll 的监控列表。
 
 Linux 线程间 pipe 通讯，两个线程可以都使用同一个 fd ：
-```
+```c
  #if defined(__linux__)
    if (fd == -1) {
      static const uint64_t val = 1;
@@ -98,7 +98,7 @@ Linux 线程间 pipe 通讯，两个线程可以都使用同一个 fd ：
      return;
 ```
 异步工作线程通过 pipe 给网络I/O线程发送消息后，uv__async_io 被调用，是因为在对应的 fd 上注册了这个回调函数：
-```
+```c
   uv__io_init(&wa->io_watcher, uv__async_io, pipefd[0]);
   uv__io_start(loop, &wa->io_watcher, UV__POLLIN);
   wa->wfd = pipefd[1];
@@ -109,7 +109,7 @@ work request 的创建和销毁：
 1. 创建：uv_getaddrinfo_t getaddrinfo_req;
 2. 销毁：uv__getaddrinfo_done -> xxx_cb -> uv_freeaddrinfo(addrs) -> freeaddrinfo(ai)
 
-```
+```c
   uv_getaddrinfo_t is a subclass of uv_req_t.
   typedef struct uv_getaddrinfo_s uv_getaddrinfo_t;
   uv_getaddrinfo_s is a request object for uv_getaddrinfo.
