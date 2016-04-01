@@ -1,6 +1,6 @@
 
 queue.h
-----
+```c
  /* Copyright (c) 2013, Ben Noordhuis <info@bnoordhuis.nl>
   *
   * Permission to use, copy, modify, and/or distribute this software for any
@@ -117,7 +117,7 @@ queue.h
    while (0)
  
  #endif /* QUEUE_H_ */
-----
+```
 
 
 example: 
