@@ -3,23 +3,24 @@
 
 ![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/uv_timer_t.jpg)
 
->
-* UV_EXTERN int uv_timer_init(uv_loop_t*, uv_timer_t* handle);
-* UV_EXTERN int uv_timer_start(uv_timer_t* handle,
+```c
+UV_EXTERN int uv_timer_init(uv_loop_t*, uv_timer_t* handle);
+UV_EXTERN int uv_timer_start(uv_timer_t* handle,
                              uv_timer_cb cb,
                              uint64_t timeout,
                              uint64_t repeat);
-* UV_EXTERN int uv_timer_stop(uv_timer_t* handle);
-* UV_EXTERN int uv_timer_again(uv_timer_t* handle);
-* UV_EXTERN void uv_timer_set_repeat(uv_timer_t* handle, uint64_t repeat);
-* UV_EXTERN uint64_t uv_timer_get_repeat(const uv_timer_t* handle);
+UV_EXTERN int uv_timer_stop(uv_timer_t* handle);
+UV_EXTERN int uv_timer_again(uv_timer_t* handle);
+UV_EXTERN void uv_timer_set_repeat(uv_timer_t* handle, uint64_t repeat);
+UV_EXTERN uint64_t uv_timer_get_repeat(const uv_timer_t* handle);
+```
 
 Notes: uv_timer_t is a subclass of [uv_handle_t](https://github.com/paulran/libuv-source-analysis/wiki/tcp-io#struct-uv_handle_t).
 
 # Run timers
 
 Reference to [struct uv_loop_t](https://github.com/paulran/libuv-source-analysis/wiki/tcp-io#struct-uv_loop_t)::timer_heap.
- ```
+```c
 void uv__run_timers(uv_loop_t* loop) {
   struct heap_node* heap_node;
   uv_timer_t* handle;
@@ -39,14 +40,16 @@ void uv__run_timers(uv_loop_t* loop) {
   }
 } 
 ``` 
-Notes: loop->timer_heap is the root of a binary min heap - [struct heap](https://github.com/libuv/libuv/blob/v1.x/src/heap-inl.h#L40)*. The usual properties hold: the root is the lowest
+Notes: 
+
+  * loop->timer_heap is the root of a binary min heap - [struct heap](https://github.com/libuv/libuv/blob/v1.x/src/heap-inl.h#L40)*. The usual properties hold: the root is the lowest
 element in the set, the height of the tree is at most log2(nodes) and
 it's always a complete binary tree.
 
 # loop->time
 
 Reference to [struct uv_loop_t](https://github.com/paulran/libuv-source-analysis/wiki/tcp-io#struct-uv_loop_t)::time.
- ```
+```c
 UV_UNUSED(static void uv__update_time(uv_loop_t* loop)) {
   /* Use a fast time source if available.  We only need millisecond precision.
    */
