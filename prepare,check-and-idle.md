@@ -55,6 +55,7 @@ Notes:
 
 1. uv__run_prepare(loop), uv__run_check(loop) and uv__run_idle(loop) run at different points in time. This allows users to add their own needs callback functions.
 2. Interface is defined in the file [src/unix/loop-watcher.c](https://github.com/libuv/libuv/blob/v1.x/src/unix/loop-watcher.c).
+3. Reference to [Design overview#The I/O loop](http://docs.libuv.org/en/latest/design.html#the-i-o-loop).
 
 
 
