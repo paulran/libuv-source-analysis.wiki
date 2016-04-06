@@ -147,6 +147,24 @@ Notes:
 
 ![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/uv_loop_t.jpg)
 
+## struct uv_loop_t associated with io_poll
+```c
+struct uv_loop_s {
+  ... ...
+  unsigned long flags;
+  int backend_fd; // Important
+  ... ...
+  void* watcher_queue[2]; // Be new or modified watcher for this time.
+  uv__io_t** watchers;
+  unsigned int nwatchers;
+  unsigned int nfds;
+  ... ...
+  uint64_t time;
+  ... ...
+};
+```
+
+
 https://github.com/libuv/libuv/blob/v1.x/src/unix/loop.c
 ```c
 UV_EXTERN int uv_loop_init(uv_loop_t* loop);
@@ -231,6 +249,5 @@ Notes:
 * 备注：
   * libuv open a socket in non-blocking close-on-exec mode, atomically if possible.   
     sockfd = socket(domain, type | SOCK_NONBLOCK | SOCK_CLOEXEC, protocol);
-
 
 
