@@ -133,7 +133,8 @@ if (iovcnt == 1) {
   n = writev(uv__stream_fd(stream), iov, iovcnt);
 }
 ```
-
+Notes:  
+1. 如果程序S一直调用uv_write向程序C发送消息，但是程序C没有调用uv_read_start，或者程序C卡在了io_poll里，那么程序S请求发送的消息会先堆积在程序C的socket接收缓冲区（Recv-Q），然后在程序S的socket发送缓冲区（Send-Q）里堆积，再然后缓存在uv_stream_t的write_queue里，这会导致程序S占用的内存越来越大。 解决办法：加入类似心跳的机制（程序C发送给S的正常逻辑消息也可算作心跳包）<= a uv_timer_t for detecting timeouts。
 
 ## struct uv__io_t
 
