@@ -206,3 +206,31 @@ Notes:
 ---> w = loop->watchers[fd]; if (w == NULL) {
 　　 uv__epoll_ctl(loop->backend_fd, UV__EPOLL_CTL_DEL, fd, pe); continue; }
 ```
+* UV__EPOLLERR and UV__POLLHUP
+  * 根据 uv__io_t 它关心的事件（pevents），返回当前事件（events）为 UV__EPOLLIN 或 UV__EPOLLOUT 或两者之和。这样，当对应的文件描述符发生错误时，在 I/O 回调函数里，调用accept、recv、write 等将返回错误。
+```c
+    struct uv__epoll_event* pe;  
+    uv__io_t* w;
+    pe->events &= w->pevents | UV__POLLERR | UV__POLLHUP;  
+    if (pe->events == UV__EPOLLERR || pe->events == UV__EPOLLHUP)
+        pe->events |= w->pevents & (UV__EPOLLIN | UV__EPOLLOUT);
+    if (pe->events != 0) {
+        w->cb(loop, w, pe->events);
+        nevents++;
+    }
+```
+* 错误处理
+  * accept 返回错误码：
+    * EINTR：循环再次调用 accept （libuv 在 Linux 上用的使用 [accept4](http://man7.org/linux/man-pages/man2/accept4.2.html)）；
+    * EAGAIN 或 EWOULDBLOCK：不是错误，直接返回；
+    * ECONNABORTED：循环再次调用 accept；
+    * EMFILE 或 ENFILE：利用 loop->emfile_fd 做特殊处理。
+  * recv 返回错误码 EAGAIN 或 EWOULDBLOCK：再注册一次 UV__POLLIN 事件，等待下一次 io_poll。
+  * write 返回错误码 EAGAIN 或 EWOULDBLOCK：stream 是阻塞的，则重头再调用一次 write；否则，再注册一次 UV__POLLOUT 事件，等待下一次 io_poll。
+
+* 备注：
+  * libuv open a socket in non-blocking close-on-exec mode, atomically if possible.   
+    sockfd = socket(domain, type | SOCK_NONBLOCK | SOCK_CLOEXEC, protocol);
+
+
+
