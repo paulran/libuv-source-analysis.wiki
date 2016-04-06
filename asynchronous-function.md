@@ -46,6 +46,12 @@ In general, these members are divided into three groups:
 3. Async watcher _async_watcher_ contains a uv__async_cb cb, a uv__io_t io_watcher, a int wfd. io_watcher registers to loop->watchers. At this struct, there are two callback functions. That one does I/O, another do async events. At the second callback, it will call all handles in async handle queue _async_handles_.
 
 
+libuv currently uses a global thread pool on which all loops can queue work on. 3 types of operations are currently run on this pool:
+
+1. Filesystem operations, see [asynchronous-fs](https://github.com/paulran/libuv-source-analysis/wiki/asynchronous-fs)
+2. DNS functions ([getaddrinfo](#struct-uv_getnameinfo_t) and getnameinfo)
+3. User specified code via uv_queue_work()
+
 
 libuv 通过多线程的方式来实现异步调用同步函数。
 异步实现 getaddrinfo、getnameinfo，获取到结果后，通过线程间发送消息通知网络线程。
