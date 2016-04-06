@@ -140,6 +140,8 @@ Notes:
 
 ![](https://github.com/paulran/libuv-source-analysis/blob/master/jpg/uv__io_t.jpg)
 
+Notes:  
+1. struct uv__io_t 起到上下关联的作用，它将各种 Handle（uv_tcp_t、uv_udp_t、uv_pipe_t、uv_timer_t等）与 struct uv_loop_t 关联上了。
 
 ## struct uv_loop_t
 
