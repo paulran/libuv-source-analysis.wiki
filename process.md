@@ -58,6 +58,9 @@ typedef struct uv_process_options_s {
   uv_gid_t gid;
 } uv_process_options_t;
 ```
+Notes：
+
+1. 子进程最后调用 execvp(options->file, options->args) 执行一个可执行程序，所以 options->file 必须设置。
 
 # struct uv_loop_t associated with process
 ```c
@@ -267,4 +270,3 @@ TEST_IMPL(spawn_inherit_streams) {
   return 0;
 }
 ```
-
