@@ -43,7 +43,7 @@ In general, these members are divided into three groups:
 
 1. Work queue _wq_ is to store finishing working works.
 2. Async handle _wq_async_ is a handle, it defines in struct uv_loop_t, then its life cycle is the same as the loop. While initial the loop, _wq_async_ is inserted into _async_handles_.
-3. Async watcher _async_watcher_ contains a uv__async_cb cb, a uv__io_t io_watcher, a int wfd. io_watcher registers to loop->watchers. At this struct, there are two callback functions. That one does I/O, another do async events. At the second callback, it will call all handles in async handle queue _async_handles_.
+3. Async watcher _async_watcher_ contains a uv__async_cb cb, a uv__io_t io_watcher, a int wfd. io_watcher registers to loop->watchers. At this struct, there are two callback functions. That one does I/O, another do async events. At the second callback, it will call all handles in async handle queue _async_handles_. Notes: In Linux, io_watcher.fd is created by [eventfd()](http://man7.org/linux/man-pages/man2/eventfd.2.html), instead of [pipe()](http://man7.org/linux/man-pages/man2/pipe.2.html) or [pipe2()](http://man7.org/linux/man-pages/man2/pipe2.2.html).
 
 
 libuv currently uses a global thread pool on which all loops can queue work on. 3 types of operations are currently run on this pool:
