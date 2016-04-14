@@ -45,6 +45,7 @@ addr.sin_addr.s_addr = inet_addr(ip);
 2. open a eventfd in Linux: loop->async_watcher.io_watcher.fd. uv_async_init(loop, &loop->wq_async, uv__work_done) -> uv__async_start(loop, &loop->async_watcher, uv__async_event) -> uv__async_eventfd().
 3. open a eventpoll in Linux: loop->backend_fd. uv__platform_loop_init(loop) -> uv__epoll_create1(UV__EPOLL_CLOEXEC).
 ```
+Notes: If using GDB or Eclipse debugging, "ls -l /proc/pid/fd" to view the file descriptors that it opened, you will find it opened some other pipes. View Google forum: [Where are these pipes created?](https://groups.google.com/forum/#!topic/libuv/18Qbm-bBDWw).
 
 ---------------------------------------
 # [AF_UNIX](http://man7.org/linux/man-pages/man7/unix.7.html)
